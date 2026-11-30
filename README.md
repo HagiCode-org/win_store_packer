@@ -14,6 +14,7 @@ The latest 10 changed versions appear below; older records remain in [`config/re
 <!-- release-plan-history:start -->
 | Version | Status | Store version | Desktop / ref | Server | Turbo Engine DLC | Platforms | Snapshot UTC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| v0.6.6 | Unpublished | v0.6.6 | v0.8.0 / main | 0.2.5 | 0.2.5 | win-x64 | 2026-11-30T19:11:32.257Z |
 | v0.6.5 | Published | v0.6.5 | v0.8.0 / main | 0.2.5 | 0.2.5 | win-x64 | 2026-11-30T07:18:15.433Z |
 | v0.6.4 | Published | v0.6.4 | v0.7.1 / main | 0.2.4 | 0.2.4 | win-x64 | 2026-11-26T19:45:30.716Z |
 | v0.6.3 | Published | v0.6.3 | v0.7.0 / main | 0.2.3 | 0.2.3 | win-x64 | 2026-11-23T21:48:29.282Z |
@@ -23,7 +24,6 @@ The latest 10 changed versions appear below; older records remain in [`config/re
 | v0.5.8 | Unpublished | v0.5.8 | v0.5.1 / main | 0.1.0-beta.104 | 0.1.0-beta.104 | win-x64 | 2026-10-26T13:02:00.936Z |
 | v0.5.7 | Published | v0.5.7 | v0.5.1 / main | 0.1.0-beta.104 | 0.1.0-beta.104 | win-x64 | 2026-10-26T05:55:44.731Z |
 | v0.5.6 | Published | v0.5.6 | v0.4.0 / main | 0.1.0-beta.102 | 0.1.0-beta.102 | win-x64 | 2026-10-23T18:08:51.644Z |
-| v0.5.5 | Published | v0.5.5 | v0.3.0 / main | 0.1.0-beta.101 | 0.1.0-beta.101 | win-x64 | 2026-10-22T22:07:58.556Z |
 <!-- release-plan-history:end -->
 
 ## Responsibilities
