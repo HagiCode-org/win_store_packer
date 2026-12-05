@@ -297,13 +297,13 @@
     },
     "v0.6.6": {
       "status": "unpublished",
-      "changedAt": "2026-12-03T07:17:31.230Z",
+      "changedAt": "2026-12-05T15:37:02.457Z",
       "plan": {
         "storeVersion": "v0.6.6",
         "desktopVersion": "v0.8.0",
         "desktopRef": "main",
-        "serverVersion": "0.2.6",
-        "dlcVersion": "0.2.6",
+        "serverVersion": "0.2.8",
+        "dlcVersion": "0.2.8",
         "platforms": [
           "win-x64"
         ]
