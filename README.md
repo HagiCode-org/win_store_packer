@@ -54,12 +54,16 @@ accepts their artifacts.
 
 ## Local Verification
 
-From the repository root:
+From the repository root (pnpm is pinned in `package.json`; run `corepack enable` once):
 
 ```bash
+corepack enable
+pnpm install
 pnpm test
 pnpm run verify:dry-run
 pnpm run verify:publication
+pnpm run verify:signing
+pnpm run check:registry
 ```
 
 ### Local Windows Store package test

@@ -30,7 +30,8 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 - `scripts/`: packaging, publication, and signing scripts; shared helpers live in `scripts/lib/`
 - `tests/`: verification and dry-run tests
 - `config/`: `store-package.json`, `workflow-defaults.json`, and `release-plan-history.json` (refreshed by CI, not hand-edited)
-- `.github/workflows/`: `package-release.yml` (main pipeline), `release-draft-action.yml` (calls `HagiCode-org/hagi-release-drafter` to refresh the next draft release), `release-plan-preview.yml`, `list-store-apps.yml`
+- `.github/workflows/`: `package-release.yml` (main pipeline), `release-draft-action.yml` (calls `HagiCode-org/hagi-release-drafter` to refresh the next draft release), `release-plan-preview.yml`, `release-publish-scheduled.yml`, `list-store-apps.yml`
+- `.gitea/workflows/sync-main-2way.yml`: NAS-side two-way sync of `main` with GitHub (see the file header)
 
 ## Agent Guidelines
 
@@ -39,6 +40,7 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 - Server/DLC packaging inputs resolve from public/R2 sources (`asset.directUrl` or public base + `asset.path`); Azure Blob SAS is legacy fallback only. Signing still uses Azure Trusted Signing / OIDC.
 - Signing finalization is optional and controlled by configuration.
 - Run `pnpm run verify:signing` after changes to the signing pipeline.
+- Workflow form `local-hub-source-2way` (see `hagi:repo-workflow`): commit on `main`, run `git pull --rebase origin main` before pushing to `origin` (the NAS). A bot or another author can also commit to GitHub's `main`. Never force-push, and never push to the GitHub remote directly.
 
 ## References
 
