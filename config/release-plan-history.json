@@ -308,6 +308,20 @@
           "win-x64"
         ]
       }
+    },
+    "v0.6.7": {
+      "status": "unpublished",
+      "changedAt": "2026-12-06T21:06:48.442Z",
+      "plan": {
+        "storeVersion": "v0.6.7",
+        "desktopVersion": "v0.8.0",
+        "desktopRef": "main",
+        "serverVersion": "0.2.8",
+        "dlcVersion": "0.2.8",
+        "platforms": [
+          "win-x64"
+        ]
+      }
     }
   }
 }
