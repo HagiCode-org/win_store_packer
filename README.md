@@ -14,7 +14,7 @@ The latest 10 changed versions appear below; older records remain in [`config/re
 <!-- release-plan-history:start -->
 | Version | Status | Store version | Desktop / ref | Server | Turbo Engine DLC | Platforms | Snapshot UTC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| v0.6.7 | Unpublished | v0.6.7 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-06T21:06:48.442Z |
+| v0.6.7 | Published | v0.6.7 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-07T21:32:39.658Z |
 | v0.6.6 | Published | v0.6.6 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-06T17:15:58.376Z |
 | v0.6.5 | Published | v0.6.5 | v0.8.0 / main | 0.2.5 | 0.2.5 | win-x64 | 2026-11-30T07:18:15.433Z |
 | v0.6.4 | Published | v0.6.4 | v0.7.1 / main | 0.2.4 | 0.2.4 | win-x64 | 2026-11-26T19:45:30.716Z |
