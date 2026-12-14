@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const workflowPath = fileURLToPath(new URL('../.github/workflows/package-release.yml', import.meta.url));
 const previewPath = fileURLToPath(new URL('../.github/workflows/release-plan-preview.yml', import.meta.url));
+const drafterPath = fileURLToPath(new URL('../.github/workflows/release-draft-action.yml', import.meta.url));
 
 test('package release workflow produces only unsigned packages without Azure signing', async () => {
   const workflow = await readFile(workflowPath, 'utf8');
@@ -23,15 +24,18 @@ test('preview runs on schedule and dispatch, validates before unpublished writeb
   const workflow = await readFile(previewPath, 'utf8');
   assert.match(workflow, /schedule:\n\s+- cron:/);
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /if: steps\.release\.outputs\.create_draft == 'true'\s+uses: HagiCode-org\/hagi-release-drafter@/);
-  assert.match(workflow, /RELEASE_TAG: \$\{\{ steps\.release\.outputs\.tag_name \|\| steps\.create_draft\.outputs\.tag \}\}/);
+  assert.match(workflow, /if: steps\.release\.outputs\.refresh_draft == 'true'\s+uses: HagiCode-org\/hagi-release-drafter@/);
+  assert.match(workflow, /RELEASE_TAG: \$\{\{ steps\.release\.outputs\.tag_name \|\| steps\.refresh_draft\.outputs\.tag \}\}/);
   assert.doesNotMatch(workflow, /release-drafter\/release-drafter/);
   assert.match(workflow, /resolve-dispatch-build-plan\.mjs[\s\S]*resolve-release-plan\.mjs/);
   assert.match(workflow, /needs: preview\s+if: needs\.preview\.outputs\.release_tag != ''[\s\S]*--status unpublished/);
+  assert.match(workflow, /resolve-release-plan\.mjs[\s\S]*update-draft-release-plan\.mjs[\s\S]*upload-artifact/);
   assert.doesNotMatch(workflow, /publish-release\.mjs|build-msix\.mjs/);
+  const drafter = await readFile(drafterPath, 'utf8');
+  assert.doesNotMatch(drafter, /^  push:/m);
 });
 
-test('preview reuses a draft, skips history-only changes, and requests a draft for new changes', {
+test('preview reuses a draft, skips history-only changes, and refreshes the draft for new changes', {
   skip: process.platform === 'win32' || ['bash', 'jq'].some(
     (command) => {
       try {
@@ -73,7 +77,10 @@ test('preview reuses a draft, skips history-only changes, and requests a draft f
     await rm(output);
     commit('fix: package the new runtime');
     await run([[published]]);
-    assert.equal(await readFile(output, 'utf8'), 'create_draft=true\n');
+    assert.equal(await readFile(output, 'utf8'), 'refresh_draft=true\n');
+    await rm(output);
+    await run([[{ tag_name: 'v0.6.8', draft: true }], [published]]);
+    assert.equal(await readFile(output, 'utf8'), 'refresh_draft=true\n');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -41,12 +41,6 @@ jobs:
         run: |
           set -euo pipefail
           releases="$(gh api --paginate --slurp "repos/${GH_REPO}/releases")"
-          tag="$(jq -r '[.[][] | select(.draft) | .tag_name][0] // empty' <<< "$releases")"
-          if [ -n "$tag" ]; then
-            echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           base="$(jq -r '[.[][] | select(.draft == false and .prerelease == false) | .tag_name
             | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))]
             | max_by(ltrimstr("v") | split(".") | map(tonumber)) // empty' <<< "$releases")"
@@ -56,23 +50,26 @@ jobs:
           fi
           subjects="$(git log --format=%s --no-merges "$range" --)"
           pending="$(awk 'NF && tolower($0) !~ /\(skip-release-notes\)|^docs: refresh release plan history$/ {print; exit}' <<< "$subjects")"
+          tag="$(jq -r '[.[][] | select(.draft) | .tag_name][0] // empty' <<< "$releases")"
           if [ -n "$pending" ]; then
-            echo "create_draft=true" >> "$GITHUB_OUTPUT"
+            echo "refresh_draft=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$tag" ]; then
+            echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::No unreleased changes. Skipping release-plan preview."
           fi
-      - name: Create packer draft
-        id: create_draft
-        if: steps.release.outputs.create_draft == 'true'
+      - name: Create or refresh packer draft
+        id: refresh_draft
+        if: steps.release.outputs.refresh_draft == 'true'
         uses: HagiCode-org/hagi-release-drafter@v0.5.0
         with:
           title-template: 'Microsoft Store v{version}'
       - name: Resolve packer draft tag
         id: draft
-        if: steps.release.outputs.tag_name != '' || steps.release.outputs.create_draft == 'true'
+        if: steps.release.outputs.tag_name != '' || steps.release.outputs.refresh_draft == 'true'
         shell: bash
         env:
-          RELEASE_TAG: ${{ steps.release.outputs.tag_name || steps.create_draft.outputs.tag }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name || steps.refresh_draft.outputs.tag }}
         run: |
           if [ -z "$RELEASE_TAG" ]; then
             echo '::error::Unable to resolve a Release Drafter tag.'
@@ -111,6 +108,16 @@ jobs:
             --expected-release-tag "$RELEASE_TAG" \
             --expected-publication-mode github-release \
             --expected-handoff-source workflow-artifact
+      - name: Show expected versions in the draft release
+        if: steps.draft.outputs.tag_name != ''
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.draft.outputs.tag_name }}
+        run: |
+          node scripts/update-draft-release-plan.mjs \
+            --plan "$RUNNER_TEMP/build-plan/release-plan.json" \
+            --expected-release-tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@v6
         if: steps.draft.outputs.tag_name != ''
         with:

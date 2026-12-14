@@ -81,6 +81,20 @@ export async function createRelease(repository, token, payload, { fetchImpl = gl
   );
 }
 
+// The /releases/tags endpoint does not return drafts, so page through the release list instead.
+export async function findDraftReleaseByTag(repository, tag, token, { fetchImpl = globalThis.fetch } = {}) {
+  for (let page = 1; ; page += 1) {
+    const releases = await requestJson(`/repos/${repository}/releases?per_page=100&page=${page}`, token, { fetchImpl });
+    const release = releases.find((candidate) => candidate.draft && candidate.tag_name === tag);
+    if (release) {
+      return normalizeRelease(release);
+    }
+    if (releases.length < 100) {
+      return null;
+    }
+  }
+}
+
 export async function updateRelease(repository, releaseId, token, payload, { fetchImpl = globalThis.fetch } = {}) {
   return normalizeRelease(
     await requestJson(`/repos/${repository}/releases/${releaseId}`, token, {

@@ -2,11 +2,11 @@ name: Release Draft (hagi-release-drafter)
 
 # Drafts the next stable release through the centralized HagiCode-org/hagi-release-drafter action.
 # Publishing the draft is a manual step; this workflow never publishes a release.
-# Drafts on push to main and on manual dispatch.
+# Runs on manual dispatch and after a release is published. Pushes to main and the daily schedule
+# refresh the draft through release-plan-preview.yml, which also adds the expected Desktop and Server
+# versions to the draft body; a separate push-triggered run here would overwrite that section.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       version:

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { updateReadmeReleasePlan } from '../scripts/update-readme-release-plan.mjs';
+import { updateDraftReleasePlan } from '../scripts/update-draft-release-plan.mjs';
 import { WIN_STORE_PACKER_HANDOFF_SCHEMA } from '../scripts/lib/build-plan.mjs';
 
 const start = '<!-- release-plan-history:start -->';
@@ -148,5 +149,46 @@ test('rejects malformed history, invalid plans and missing or duplicate markers 
     assert.equal(await readFile(readmePath, 'utf8'), initialReadme);
     await assert.rejects(update('v2', 'unpublished', plan('v1')), /tag does not match/);
     assert.ok(await readFile(planPath));
+  });
+});
+
+test('writes expected Desktop and Server versions into the draft body and keeps the drafter notes', async () => {
+  await fixture(async ({ planPath }) => {
+    const data = plan('v1');
+    data.upstream.desktop.version = 'v0.8.1';
+    data.upstream.server.version = '0.2.9';
+    await writeFile(planPath, JSON.stringify(data));
+    const releases = [
+      { id: 7, tag_name: 'v1', draft: false, body: 'published' },
+      { id: 8, tag_name: 'v1', draft: true, body: '## Fixes\n- fix: one' }
+    ];
+    const patches = [];
+    const fetchImpl = async (url, { method = 'GET', body } = {}) => {
+      if (method === 'PATCH') {
+        patches.push({ url, body: JSON.parse(body).body });
+        releases[1].body = JSON.parse(body).body;
+        return new Response(JSON.stringify(releases[1]));
+      }
+      return new Response(JSON.stringify(releases));
+    };
+    const options = { planPath, expectedReleaseTag: 'v1', repository: 'owner/repo', token: 't', fetchImpl };
+    assert.deepEqual(await updateDraftReleasePlan(options), { updated: true });
+    assert.equal(patches.length, 1);
+    assert.match(patches[0].url, /\/releases\/8$/);
+    const body = patches[0].body;
+    assert.match(body, /\| Desktop \| v0\.8\.1 \(main\) \|/);
+    assert.match(body, /\| Server \| 0\.2\.9 \|/);
+    assert.ok(body.indexOf('Expected versions') < body.indexOf('## Fixes'));
+    assert.deepEqual(await updateDraftReleasePlan(options), { updated: false });
+    data.upstream.server.version = '0.3.0';
+    await writeFile(planPath, JSON.stringify(data));
+    await updateDraftReleasePlan(options);
+    assert.equal(patches.length, 2);
+    assert.match(patches[1].body, /\| Server \| 0\.3\.0 \|/);
+    assert.doesNotMatch(patches[1].body, /0\.2\.9/);
+    assert.equal(patches[1].body.match(/release-plan-preview:start/g).length, 1);
+    assert.match(patches[1].body, /## Fixes\n- fix: one$/);
+    releases[1].draft = false;
+    await assert.rejects(updateDraftReleasePlan(options), /No draft release found for v1/);
   });
 });
