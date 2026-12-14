@@ -160,12 +160,13 @@ test('writes expected Desktop and Server versions into the draft body and keeps 
     await writeFile(planPath, JSON.stringify(data));
     const releases = [
       { id: 7, tag_name: 'v1', draft: false, body: 'published' },
-      { id: 8, tag_name: 'v1', draft: true, body: '## Fixes\n- fix: one' }
+      { id: 8, tag_name: 'v1', draft: true, target_commitish: 'abc123', body: '## Fixes\n- fix: one' }
     ];
     const patches = [];
     const fetchImpl = async (url, { method = 'GET', body } = {}) => {
       if (method === 'PATCH') {
-        patches.push({ url, body: JSON.parse(body).body });
+        const payload = JSON.parse(body);
+        patches.push({ url, body: payload.body, tag: payload.tag_name, target: payload.target_commitish });
         releases[1].body = JSON.parse(body).body;
         return new Response(JSON.stringify(releases[1]));
       }
@@ -175,6 +176,8 @@ test('writes expected Desktop and Server versions into the draft body and keeps 
     assert.deepEqual(await updateDraftReleasePlan(options), { updated: true });
     assert.equal(patches.length, 1);
     assert.match(patches[0].url, /\/releases\/8$/);
+    assert.equal(patches[0].tag, 'v1');
+    assert.equal(patches[0].target, 'abc123');
     const body = patches[0].body;
     assert.match(body, /\| Desktop \| v0\.8\.1 \(main\) \|/);
     assert.match(body, /\| Server \| 0\.2\.9 \|/);

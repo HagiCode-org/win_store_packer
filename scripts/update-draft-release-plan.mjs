@@ -71,7 +71,12 @@ export async function updateDraftReleasePlan({
   if (body === (release.body ?? '')) {
     return { updated: false };
   }
-  await updateRelease(repository, release.id, token, { body }, { fetchImpl });
+  // A body-only PATCH turns a draft into an untagged release, so resend the tag and target.
+  await updateRelease(repository, release.id, token, {
+    body,
+    tag_name: tag,
+    target_commitish: release.target_commitish
+  }, { fetchImpl });
   return { updated: true };
 }
 
