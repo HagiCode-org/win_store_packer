@@ -9,7 +9,9 @@ Desktop now owns Store packaging. This repository does not render Store overlays
 
 ## Recent release plans
 
-The latest 10 changed versions appear below; older records remain in [`config/release-plan-history.json`](config/release-plan-history.json). Each record stores only the normalized packer tag, status, UTC last-change timestamp, Store version, Desktop version and checkout ref, Server version, Turbo Engine DLC version, and platforms. `Unpublished` is a validated scheduled or manually refreshed preview; `Published` means the real release publication succeeded and uses its release-time plan. Snapshot times indicate when recorded inputs last changed, not when they were last checked. Previews are advisory: release-time plans are authoritative.
+The latest 10 changed versions appear below; older records remain in [`config/release-plan-history.json`](config/release-plan-history.json). Each record stores only the normalized packer tag, status, UTC last-change timestamp, Store version, Desktop version and checkout ref, Server version, Turbo Engine DLC version, and platforms. `Unpublished` is a validated preview; `Published` means the real release publication succeeded and uses its release-time plan. Snapshot times indicate when recorded inputs last changed, not when they were last checked. Previews are advisory: release-time plans are authoritative.
+
+The preview reuses an existing release draft. If there is no draft, it creates one when there are unreleased commits after the latest published stable tag (or in the repository history before the first release), ignoring merges, commits marked `(skip-release-notes)`, and older automatic preview-history refreshes. With no such commits, it skips the preview. Publishing remains a separate workflow.
 
 <!-- release-plan-history:start -->
 | Version | Status | Store version | Desktop / ref | Server | Turbo Engine DLC | Platforms | Snapshot UTC |

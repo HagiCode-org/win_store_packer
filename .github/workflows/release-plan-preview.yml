@@ -22,6 +22,9 @@ jobs:
       contents: write
       pull-requests: read
     runs-on: ubuntu-latest
+    concurrency:
+      group: release-draft
+      cancel-in-progress: false
     outputs:
       release_tag: ${{ steps.draft.outputs.tag_name }}
     steps:
@@ -29,38 +32,66 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-      - name: Resolve packer draft tag
-        id: draft
+      - name: Check for a draft or unreleased changes
+        id: release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag="$(gh release list --limit 100 --json tagName,isDraft --jq '[.[] | select(.isDraft)][0].tagName // empty')"
-          if [ -z "$tag" ]; then
-            echo "::error::No draft release found. Run the release draft workflow first." >&2
-            exit 1
+          releases="$(gh api --paginate --slurp "repos/${GH_REPO}/releases")"
+          tag="$(jq -r '[.[][] | select(.draft) | .tag_name][0] // empty' <<< "$releases")"
+          if [ -n "$tag" ]; then
+            echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
-      - name: Require draft tag
+
+          base="$(jq -r '[.[][] | select(.draft == false and .prerelease == false) | .tag_name
+            | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))]
+            | max_by(ltrimstr("v") | split(".") | map(tonumber)) // empty' <<< "$releases")"
+          range=HEAD
+          if [ -n "$base" ]; then
+            range="refs/tags/${base}..HEAD"
+          fi
+          subjects="$(git log --format=%s --no-merges "$range" --)"
+          pending="$(awk 'NF && tolower($0) !~ /\(skip-release-notes\)|^docs: refresh release plan history$/ {print; exit}' <<< "$subjects")"
+          if [ -n "$pending" ]; then
+            echo "create_draft=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No unreleased changes. Skipping release-plan preview."
+          fi
+      - name: Create packer draft
+        id: create_draft
+        if: steps.release.outputs.create_draft == 'true'
+        uses: HagiCode-org/hagi-release-drafter@v0.5.0
+        with:
+          title-template: 'Microsoft Store v{version}'
+      - name: Resolve packer draft tag
+        id: draft
+        if: steps.release.outputs.tag_name != '' || steps.release.outputs.create_draft == 'true'
         shell: bash
         env:
-          RELEASE_TAG: ${{ steps.draft.outputs.tag_name }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name || steps.create_draft.outputs.tag }}
         run: |
           if [ -z "$RELEASE_TAG" ]; then
             echo '::error::Unable to resolve a Release Drafter tag.'
             exit 1
           fi
+          echo "tag_name=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
       - name: Setup pnpm
+        if: steps.draft.outputs.tag_name != ''
         uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v6
+        if: steps.draft.outputs.tag_name != ''
         with:
           node-version: '24'
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
+        if: steps.draft.outputs.tag_name != ''
       - name: Generate and validate preview plan
+        if: steps.draft.outputs.tag_name != ''
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -81,6 +112,7 @@ jobs:
             --expected-publication-mode github-release \
             --expected-handoff-source workflow-artifact
       - uses: actions/upload-artifact@v6
+        if: steps.draft.outputs.tag_name != ''
         with:
           name: preview-release-plan
           path: ${{ runner.temp }}/build-plan/release-plan.json
@@ -88,6 +120,7 @@ jobs:
 
   write_history:
     needs: preview
+    if: needs.preview.outputs.release_tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -120,6 +153,6 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add -- README.md config/release-plan-history.json
-            git commit -m "docs: refresh release plan history"
+            git commit -m "docs: refresh release plan history (skip-release-notes)"
             git push origin "HEAD:${{ github.event.repository.default_branch }}"
           fi
