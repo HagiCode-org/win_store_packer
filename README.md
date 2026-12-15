@@ -16,7 +16,7 @@ The preview runs on every push to `main`, daily, and on manual dispatch. When th
 <!-- release-plan-history:start -->
 | Version | Status | Store version | Desktop / ref | Server | Turbo Engine DLC | Platforms | Snapshot UTC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| v0.6.9 | Unpublished | v0.6.9 | v0.8.0 / main | 0.2.11 | 0.2.11 | win-x64 | 2026-12-15T01:40:39.557Z |
+| v0.6.9 | Published | v0.6.9 | v0.8.0 / main | 0.2.11 | 0.2.11 | win-x64 | 2026-12-15T04:42:18.942Z |
 | v0.6.8 | Published | v0.6.8 | v0.8.0 / main | 0.2.10 | 0.2.10 | win-x64 | 2026-12-14T01:11:47.668Z |
 | v0.6.7 | Published | v0.6.7 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-07T21:32:39.658Z |
 | v0.6.6 | Published | v0.6.6 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-06T17:15:58.376Z |
