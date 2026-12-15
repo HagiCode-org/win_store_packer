@@ -16,6 +16,7 @@ The preview runs on every push to `main`, daily, and on manual dispatch. When th
 <!-- release-plan-history:start -->
 | Version | Status | Store version | Desktop / ref | Server | Turbo Engine DLC | Platforms | Snapshot UTC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| v0.6.9 | Unpublished | v0.6.9 | v0.8.0 / main | 0.2.11 | 0.2.11 | win-x64 | 2026-12-15T01:40:39.557Z |
 | v0.6.8 | Published | v0.6.8 | v0.8.0 / main | 0.2.10 | 0.2.10 | win-x64 | 2026-12-14T01:11:47.668Z |
 | v0.6.7 | Published | v0.6.7 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-07T21:32:39.658Z |
 | v0.6.6 | Published | v0.6.6 | v0.8.0 / main | 0.2.8 | 0.2.8 | win-x64 | 2026-12-06T17:15:58.376Z |
@@ -25,7 +26,6 @@ The preview runs on every push to `main`, daily, and on manual dispatch. When th
 | v0.6.2 | Published | v0.6.2 | v0.6.0 / main | 0.2.2 | 0.2.2 | win-x64 | 2026-11-21T05:55:26.382Z |
 | v0.6.1 | Published | v0.6.1 | v0.6.0 / main | 0.2.1 | 0.2.1 | win-x64 | 2026-11-18T17:29:52.207Z |
 | v0.6.0 | Published | v0.6.0 | v0.6.0 / main | 0.1.0-beta.106 | 0.1.0-beta.106 | win-x64 | 2026-11-09T02:15:07.120Z |
-| v0.5.8 | Unpublished | v0.5.8 | v0.5.1 / main | 0.1.0-beta.104 | 0.1.0-beta.104 | win-x64 | 2026-10-26T13:02:00.936Z |
 <!-- release-plan-history:end -->
 
 ## Responsibilities
