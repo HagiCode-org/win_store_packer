@@ -20,6 +20,7 @@ pnpm test
 pnpm run verify:dry-run
 pnpm run verify:publication
 pnpm run verify:signing
+pnpm run check:registry
 pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launch workflow
 ```
 
@@ -49,6 +50,6 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 ## Package management
 
 - The repository uses pnpm, pinned in `package.json` `packageManager`. Run `corepack enable` once, then `pnpm install`. `pnpm-lock.yaml` is the only lockfile; do not commit `package-lock.json`.
-- Settings live in `pnpm-workspace.yaml`. `allowBuilds` lists the dependencies whose install scripts may run (reviewed individually, `false` means reviewed and denied); review any new dependency that has an install script and add it there.
+- Settings live in `pnpm-workspace.yaml` (pnpm 12 reads them there, not from `package.json`). It holds the dependency `overrides` that replace npm's `overrides` field (currently `cross-spawn@^7.0.0: ^7.1.0`, a security pin); it has no `allowBuilds` list. After changing an override, refresh and commit `pnpm-lock.yaml`: `package-release.yml` runs `git diff --exit-code -- pnpm-lock.yaml` after install and fails if the lockfile changes.
 - A local registry mirror belongs in `~/.npmrc` only. Never commit a `registry=` line or a mirror URL; `pnpm run check:registry` (also run in CI) fails on any non-`registry.npmjs.org` `tarball` in the lockfile and on mirror hosts in tracked files.
 - Undeclared imports fail under pnpm's strict layout: declare the package instead of hoisting it.
