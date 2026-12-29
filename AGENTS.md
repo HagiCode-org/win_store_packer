@@ -6,7 +6,7 @@ Inherits all behavior from `/AGENTS.md` at the monorepo root. Local rules extend
 
 ## Project Context
 
-`win_store_packer` resolves Desktop, Server, and Turbo Engine DLC releases, validates staged runtime payloads, invokes desktop-owned Microsoft Store packaging, optionally finalizes signing, and publishes GitHub release metadata. Desktop now owns Store packaging; this repo orchestrates the pipeline.
+`win_store_packer` resolves Desktop, Server, and Turbo Engine DLC releases, validates staged runtime payloads, invokes desktop-owned Microsoft Store packaging, and publishes GitHub release metadata. Desktop now owns Store packaging; this repo orchestrates the pipeline.
 
 ## Working Directory
 
@@ -28,7 +28,7 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 
 ## Key Paths
 
-- `scripts/`: packaging, publication, and signing scripts; shared helpers live in `scripts/lib/`
+- `scripts/`: packaging, publication, and signing scripts; shared helpers live in `scripts/lib/`; `scripts/build-store-submission-update.mjs` (needs `--plan` and `--release-metadata-dir`) is not called by any workflow
 - `tests/`: verification and dry-run tests
 - `config/`: `store-package.json`, `workflow-defaults.json`, and `release-plan-history.json` (refreshed by CI, not hand-edited)
 - `.github/workflows/`: `package-release.yml` (main pipeline), `release-draft-action.yml` (calls `HagiCode-org/hagi-release-drafter`; manual and post-release only), `release-plan-preview.yml` (refreshes the draft on push and daily, and writes the expected Desktop and Server versions into its body), `release-publish-scheduled.yml`, `list-store-apps.yml`
@@ -38,8 +38,8 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 
 - This repo does NOT render Store overlays or build MSIX packages independently; Desktop owns that responsibility.
 - The canonical Microsoft Store version input comes from the packer draft release tag.
-- Server/DLC packaging inputs resolve from public/R2 sources (`asset.directUrl` or public base + `asset.path`); Azure Blob SAS is legacy fallback only. Signing still uses Azure Trusted Signing / OIDC.
-- Signing finalization is optional and controlled by configuration.
+- Server/DLC packaging inputs resolve from public/R2 sources (`asset.directUrl` or public base + `asset.path`); Azure Blob SAS is legacy fallback only.
+- `package-release.yml` builds unsigned packages (`STORE_SIGNING_MODE=disabled`) and has no signing step. `scripts/finalize-msix-signing.mjs` and `scripts/verify-signature.mjs` remain in the repo, but no workflow calls them.
 - Run `pnpm run verify:signing` after changes to the signing pipeline.
 - Workflow form `local-hub-source-2way` (see `hagi:repo-workflow`): commit on `main`, run `git pull --rebase origin main` before pushing to `origin` (the NAS). A bot or another author can also commit to GitHub's `main`. Never force-push, and never push to the GitHub remote directly.
 
