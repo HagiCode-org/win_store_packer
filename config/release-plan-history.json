@@ -366,8 +366,8 @@
       }
     },
     "v0.6.12": {
-      "status": "unpublished",
-      "changedAt": "2026-12-29T17:49:24.656Z",
+      "status": "published",
+      "changedAt": "2026-12-30T15:53:12.981Z",
       "plan": {
         "storeVersion": "v0.6.12",
         "desktopVersion": "v0.9.0",
