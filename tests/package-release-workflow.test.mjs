@@ -33,6 +33,7 @@ test('preview runs on schedule and dispatch, validates before unpublished writeb
   assert.doesNotMatch(workflow, /publish-release\.mjs|build-msix\.mjs/);
   const drafter = await readFile(drafterPath, 'utf8');
   assert.doesNotMatch(drafter, /^  push:/m);
+  assert.match(drafter, /gh workflow run release-plan-preview\.yml .*-f reuse_draft=true/);
 });
 
 test('preview reuses a draft, skips history-only changes, and refreshes the draft for new changes', {
@@ -62,16 +63,20 @@ test('preview reuses a draft, skips history-only changes, and refreshes the draf
     commit('docs: refresh release plan history');
     commit('docs: record published release plan (skip-release-notes)');
     const published = { tag_name: 'v0.6.7', draft: false, prerelease: false };
-    const run = async (releases) => {
+    const run = async (releases, env = {}) => {
       const log = execFileSync('bash', ['-c', `
         gh() { printf '%s\\n' "$RELEASES"; }
+        node() { printf '%s\\n' "$UPSTREAM"; }
         ${script}
         `], { cwd: dir, encoding: 'utf8', env: { ...process.env, GH_REPO: 'owner/repo',
-        GITHUB_OUTPUT: output, RELEASES: JSON.stringify(releases) } });
+        GITHUB_OUTPUT: output, RELEASES: JSON.stringify(releases), UPSTREAM: 'false', REUSE_DRAFT: '', ...env } });
       return log;
     };
     assert.match(await run([[published]]), /No unreleased changes/);
     await assert.rejects(readFile(output), { code: 'ENOENT' });
+    await run([[published]], { UPSTREAM: 'true' });
+    assert.equal(await readFile(output, 'utf8'), 'refresh_draft=true\n');
+    await rm(output);
     await run([[{ tag_name: 'v0.6.8', draft: true }], [published]]);
     assert.equal(await readFile(output, 'utf8'), 'tag_name=v0.6.8\n');
     await rm(output);
@@ -81,6 +86,9 @@ test('preview reuses a draft, skips history-only changes, and refreshes the draf
     await rm(output);
     await run([[{ tag_name: 'v0.6.8', draft: true }], [published]]);
     assert.equal(await readFile(output, 'utf8'), 'refresh_draft=true\n');
+    await rm(output);
+    await run([[{ tag_name: 'v0.6.8', draft: true }], [published]], { REUSE_DRAFT: 'true' });
+    assert.equal(await readFile(output, 'utf8'), 'tag_name=v0.6.8\n');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

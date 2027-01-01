@@ -2,9 +2,9 @@ name: Release Draft (hagi-release-drafter)
 
 # Drafts the next stable release through the centralized HagiCode-org/hagi-release-drafter action.
 # Publishing the draft is a manual step; this workflow never publishes a release.
-# Runs on manual dispatch and after a release is published. Pushes to main and the daily schedule
-# refresh the draft through release-plan-preview.yml, which also adds the expected Desktop and Server
-# versions to the draft body; a separate push-triggered run here would overwrite that section.
+# Runs on manual dispatch and from package-release.yml, then dispatches release-plan-preview.yml to add
+# the expected Desktop and Server versions to the draft body. Pushes to main and the daily schedule
+# refresh the draft through that preview; a separate push-triggered run here would overwrite the section.
 
 on:
   workflow_dispatch:
@@ -26,6 +26,7 @@ jobs:
   draft:
     permissions:
       contents: write
+      actions: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -39,3 +40,9 @@ jobs:
         with:
           version: ${{ inputs.version }}
           title-template: 'Microsoft Store v{version}'
+      - name: Dispatch the release plan preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run release-plan-preview.yml --ref "$DEFAULT_BRANCH" -f reuse_draft=true

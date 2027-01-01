@@ -433,5 +433,6 @@ jobs:
       - publish
     uses: ./.github/workflows/release-draft-action.yml
     permissions:
+      actions: write
       contents: write
       pull-requests: write

@@ -31,7 +31,7 @@ pnpm run test:win-store:local   # Windows-only local MSIX generate/install/launc
 - `scripts/`: packaging, publication, and signing scripts; shared helpers live in `scripts/lib/`; `scripts/build-store-submission-update.mjs` (needs `--plan` and `--release-metadata-dir`) is not called by any workflow
 - `tests/`: verification and dry-run tests
 - `config/`: `store-package.json`, `workflow-defaults.json`, and `release-plan-history.json` (refreshed by CI, not hand-edited)
-- `.github/workflows/`: `package-release.yml` (main pipeline), `release-draft-action.yml` (calls `HagiCode-org/hagi-release-drafter`; manual and post-release only), `release-plan-preview.yml` (refreshes the draft on push and daily, and writes the expected Desktop and Server versions into its body), `release-publish-scheduled.yml`, `list-store-apps.yml`
+- `.github/workflows/`: `package-release.yml` (main pipeline), `release-draft-action.yml` (calls `HagiCode-org/hagi-release-drafter`; manual and post-release only; dispatches the preview), `release-plan-preview.yml` (refreshes the draft on push and daily, creates one when Desktop or Server has a new version, and writes the expected Desktop and Server versions into its body), `release-publish-scheduled.yml`, `list-store-apps.yml`
 - `.gitea/workflows/sync-main-2way.yml`: NAS-side two-way sync of `main` with GitHub (see the file header)
 
 ## Agent Guidelines
